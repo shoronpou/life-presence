@@ -1,0 +1,14 @@
+{
+  "applicationId": "",
+  "birthDate": "1995-01-01T00:00:00",
+  "birthTimezone": "UTC",
+  "lifeExpectancyYears": 80,
+  "timezone": "America/New_York",
+  "timer": "hour",
+  "progressFormat": "Progress {percent}%",
+  "tips": null,
+  "tunnel": "off",
+  "port": 47871,
+  "fallbackLargeImage": null,
+  "fallbackSmallImage": null
+}

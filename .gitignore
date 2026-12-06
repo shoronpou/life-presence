@@ -1,0 +1,10 @@
+node_modules/
+renders/
+data/
+logs/
+out/
+.trash/
+config.json
+*.log
+*.pid
+.DS_Store

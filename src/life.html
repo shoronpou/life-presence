@@ -1,0 +1,51 @@
+<!doctype html><meta charset="utf-8">
+<!-- Large image. render-set.mjs calls draw(p, hm) and setPhase(0 or 1) and screenshots each frame. -->
+<style>
+@font-face{font-family:"Schibsted Grotesk";src:url("fonts/SchibstedGrotesk-latin.woff2") format("woff2");font-weight:400 900}
+html,body{margin:0;width:1024px;height:1024px;background:#F4F3EF;overflow:hidden}
+.word{position:absolute;left:96px;top:0;font-family:"Schibsted Grotesk",sans-serif;font-weight:700;line-height:1;letter-spacing:0;white-space:nowrap;
+  color:transparent;-webkit-background-clip:text;background-clip:text}
+.bar{position:absolute;left:96px;width:832px;top:625px;height:12px}
+#k{position:absolute;left:0;top:660px}
+</style>
+<div class="word" id="w">Life</div>
+<div class="bar" id="b"></div>
+<canvas id="k" width="1024" height="160"></canvas>
+<script>
+const INK = '#111', NOW = '#B5361F', UN = '#B0B0AB', FADE = '#E6E5E0';
+const w = document.getElementById('w');
+let pc = 0;
+
+function layoutWord(){
+  w.style.fontSize = '400px';
+  w.style.fontSize = (400 * 832 / w.getBoundingClientRect().width) + 'px';
+  const fs = parseFloat(w.style.fontSize), cv = document.createElement('canvas').getContext('2d');
+  cv.font = `700 ${fs}px "Schibsted Grotesk"`; const m = cv.measureText('L');
+  w.style.top = (585 - (m.fontBoundingBoxAscent + (fs - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent)/2)) + 'px'; 
+}
+
+// on=true: the stretch just before the boundary (20px) is ink; false: grey. The underline never blinks.
+function paint(on){
+  const z = Math.max(0, pc - 20/832*100), cur = on ? INK : UN;
+  w.style.backgroundImage = `linear-gradient(90deg,${INK} 0 ${z}%,${cur} ${z}% ${pc}%,${UN} ${pc}% 100%)`;
+  document.getElementById('b').style.background = `linear-gradient(90deg,${INK} 0 ${pc}%,${UN} ${pc}%,${FADE} 100%)`;
+}
+
+// Clock: each digit in an equal-width cell; the left edge of the ink is aligned to x=96.
+function drawClock(hm){
+  const cv = document.getElementById('k'), g = cv.getContext('2d');
+  g.clearRect(0,0,cv.width,cv.height); if (!hm) return; g.font = '500 120px "Schibsted Grotesk"'; g.fillStyle = NOW; g.textBaseline = 'alphabetic';
+  const cell = Math.max(...'0123456789'.split('').map(d=>g.measureText(d).width));
+  let x = 0; const pos = [];
+  for (const ch of hm){ const cw = ch === ':' ? g.measureText(':').width : cell; pos.push([ch, x + (cw - g.measureText(ch).width)/2]); x += cw; }
+  const shift = 96 - (pos[0][1] - g.measureText(pos[0][0]).actualBoundingBoxLeft);
+  for (const [ch, px] of pos) g.fillText(ch, px + shift, 130);
+}
+
+window.draw = (p, hm) => { pc = Math.min(Math.max(p, 0), 1) * 100; drawClock(hm); paint(true); };
+window.setPhase = (f) => paint(f === 0);
+window.ready = Promise.all([
+  document.fonts.load('500 120px "Schibsted Grotesk"'),
+  document.fonts.load('700 400px "Schibsted Grotesk"'),
+]).then(() => { layoutWord(); return document.fonts.check('700 40px "Schibsted Grotesk"'); });
+</script>
